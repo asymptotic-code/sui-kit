@@ -1,6 +1,6 @@
 module integer_mate::math_u256;
 
-#[spec_only]
+#[mode(spec), ext(spec_only)]
 use prover::prover::{ensures, requires};
 
 
@@ -13,7 +13,7 @@ public fun checked_shlw(n: u256): (u256, bool) {
     }
 }
 
-#[spec(prove)]
+#[mode(spec), ext(spec(prove))]
 public fun checked_shlw_spec(n: u256): (u256, bool) {
     let (result, overflow) = checked_shlw(n);
     let n_shifted = n.to_int().shl(64u64.to_int());
@@ -52,21 +52,21 @@ public fun checked_shlw_correct(n: u256): (u256, bool) {
     }
 }
 
-#[spec(prove)]
+#[mode(spec), ext(spec(prove))]
 public fun checked_shlw_buggy_spec(n: u256): (u256, bool) {
     let (result, overflow) = checked_shlw_buggy(n);
     ensures(overflow == (result.to_int() != n.to_int().shl(64u64.to_int())));
     (result, overflow)
 }
 
-#[spec(prove)]
+#[mode(spec), ext(spec(prove))]
 public fun checked_shlw_buggy_fix_spec(n: u256): (u256, bool) {
     let (result, overflow) = checked_shlw_buggy_fix(n);
     ensures(overflow == (result.to_int() != n.to_int().shl(64u64.to_int())));
     (result, overflow)
 }
 
-#[spec(prove)]
+#[mode(spec), ext(spec(prove))]
 public fun checked_shlw_spec_correct(n: u256): (u256, bool) {
     let (result, overflow) = checked_shlw_correct(n);
     ensures(overflow == (result.to_int() != n.to_int().shl(64u64.to_int())));

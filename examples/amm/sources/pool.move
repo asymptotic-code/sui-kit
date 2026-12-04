@@ -380,13 +380,13 @@ public fun admin_set_fees<A, B>(
 
 /* ================= spec only ================= */
 
-#[spec_only]
+#[mode(spec), ext(spec_only)]
 use prover::prover::{requires, ensures, asserts, clone};
 
 /// Invariant for the pool state.
-#[spec_only]
+#[mode(spec), ext(spec_only)]
 public use fun Pool_inv as Pool.inv;
-#[spec_only]
+#[mode(spec), ext(spec_only)]
 fun Pool_inv<A, B>(self: &Pool<A, B>): bool {
     let l = self.lp_supply.supply_value();
     let a = self.balance_a.value();
@@ -399,7 +399,7 @@ fun Pool_inv<A, B>(self: &Pool<A, B>): bool {
     self.lp_fee_bps <= BPS_IN_100_PCT && self.admin_fee_pct <= 100
 }
 
-#[spec_only]
+#[mode(spec), ext(spec_only)]
 macro fun ensures_a_and_b_price_increases<$A, $B>($pool: &Pool<$A, $B>, $old_pool: &Pool<$A, $B>) {
     let pool = $pool;
     let old_pool = $old_pool;
@@ -418,7 +418,7 @@ macro fun ensures_a_and_b_price_increases<$A, $B>($pool: &Pool<$A, $B>, $old_poo
     ensures(new_L.mul(old_B).lte(new_B.mul(old_L)));
 }
 
-#[spec_only]
+#[mode(spec), ext(spec_only)]
 macro fun ensures_product_price_increases<$A, $B>($pool: &Pool<$A, $B>, $old_pool: &Pool<$A, $B>) {
     let pool = $pool;
     let old_pool = $old_pool;
@@ -434,14 +434,14 @@ macro fun ensures_product_price_increases<$A, $B>($pool: &Pool<$A, $B>, $old_poo
     ensures(new_L.mul(new_L).mul(old_A).mul(old_B).lte(old_L.mul(old_L).mul(new_A).mul(new_B)));
 }
 
-#[spec_only]
+#[mode(spec), ext(spec_only)]
 macro fun requires_balance_leq_supply<$T>($balance: &Balance<$T>, $supply: &Supply<$T>) {
     let balance = $balance;
     let supply = $supply;
     requires(balance.value() <= supply.supply_value());
 }
 
-#[spec_only]
+#[mode(spec), ext(spec_only)]
 macro fun requires_balance_sum_no_overflow<$T>($balance0: &Balance<$T>, $balance1: &Balance<$T>) {
     let balance0 = $balance0;
     let balance1 = $balance1;
@@ -454,7 +454,7 @@ macro fun requires_balance_sum_no_overflow<$T>($balance0: &Balance<$T>, $balance
 
 /* ================= specs ================= */
 
-#[spec(prove)]
+#[mode(spec), ext(spec(prove))]
 fun create_spec<A, B>(
     init_a: Balance<A>,
     init_b: Balance<B>,
@@ -473,7 +473,7 @@ fun create_spec<A, B>(
     result
 }
 
-#[spec(prove)]
+#[mode(spec), ext(spec(prove))]
 fun deposit_spec<A, B>(
     pool: &mut Pool<A, B>,
     input_a: Balance<A>,
@@ -495,7 +495,7 @@ fun deposit_spec<A, B>(
     (result_input_a, result_input_b, result_lp)
 }
 
-#[spec(prove, boogie_opt=b"vcsMaxKeepGoingSplits:2 vcsSplitOnEveryAssert vcsFinalAssertTimeout:600")]
+#[mode(spec), ext(spec(prove, boogie_opt=b"vcsMaxKeepGoingSplits:2 vcsSplitOnEveryAssert vcsFinalAssertTimeout:600"))]
 fun generic_deposit_spec(
     input_a_value: u64,
     input_b_value: u64,
@@ -550,7 +550,7 @@ fun generic_deposit_spec(
     (deposit_a, deposit_b, lp_to_issue)
 }
 
-#[spec(prove, boogie_opt=b"vcsMaxKeepGoingSplits:2 vcsSplitOnEveryAssert vcsFinalAssertTimeout:600")]
+#[mode(spec), ext(spec(prove, boogie_opt=b"vcsMaxKeepGoingSplits:2 vcsSplitOnEveryAssert vcsFinalAssertTimeout:600"))]
 fun withdraw_spec<A, B>(pool: &mut Pool<A, B>, lp_in: Balance<LP<A, B>>): (Balance<A>, Balance<B>) {
     requires_balance_leq_supply!(&lp_in, &pool.lp_supply);
 
@@ -569,7 +569,7 @@ fun withdraw_spec<A, B>(pool: &mut Pool<A, B>, lp_in: Balance<LP<A, B>>): (Balan
     (result_a, result_b)
 }
 
-#[spec(prove)]
+#[mode(spec), ext(spec(prove))]
 fun swap_a_spec<A, B>(pool: &mut Pool<A, B>, input: Balance<A>): Balance<B> {
     requires_balance_sum_no_overflow!(&pool.balance_a, &input);
     requires_balance_leq_supply!(&pool.admin_fee_balance, &pool.lp_supply);
@@ -598,7 +598,7 @@ fun swap_a_spec<A, B>(pool: &mut Pool<A, B>, input: Balance<A>): Balance<B> {
     result
 }
 
-#[spec(prove, boogie_opt=b"vcsMaxKeepGoingSplits:2 vcsSplitOnEveryAssert vcsFinalAssertTimeout:600")]
+#[mode(spec), ext(spec(prove, boogie_opt=b"vcsMaxKeepGoingSplits:2 vcsSplitOnEveryAssert vcsFinalAssertTimeout:600"))]
 fun swap_b_spec<A, B>(pool: &mut Pool<A, B>, input: Balance<B>): Balance<A> {
     requires_balance_sum_no_overflow!(&pool.balance_b, &input);
     requires_balance_leq_supply!(&pool.admin_fee_balance, &pool.lp_supply);
@@ -627,23 +627,23 @@ fun swap_b_spec<A, B>(pool: &mut Pool<A, B>, input: Balance<B>): Balance<A> {
     result
 }
 
-#[spec(prove, boogie_opt=b"vcsMaxKeepGoingSplits:2 vcsSplitOnEveryAssert vcsFinalAssertTimeout:600")]
+#[mode(spec), ext(spec(prove, boogie_opt=b"vcsMaxKeepGoingSplits:2 vcsSplitOnEveryAssert vcsFinalAssertTimeout:600"))]
 fun generic_swap_spec(
-    i_value: u64,
-    i_pool_value: u64,
-    o_pool_value: u64,
+    a_value: u64,
+    a_pool_value: u64,
+    b_pool_value: u64,
     pool_lp_value: u64,
     lp_fee_bps: u64,
     admin_fee_pct: u64,
 ): (u64, u64) {
-    requires(0 < i_pool_value);
-    requires(0 < o_pool_value);
+    requires(0 < a_pool_value);
+    requires(0 < b_pool_value);
     requires(0 < pool_lp_value);
 
-    let old_A = i_pool_value.to_int();
-    let old_B = o_pool_value.to_int();
+    let old_A = a_pool_value.to_int();
+    let old_B = b_pool_value.to_int();
     let old_L = pool_lp_value.to_int();
-    let new_A = old_A.add(i_value.to_int());
+    let new_A = old_A.add(a_value.to_int());
 
     requires(new_A.lt(u64::max_value!().to_int()));
 
@@ -657,9 +657,9 @@ fun generic_swap_spec(
     // This is reflected in the spec by the fact that there are no asserts.
 
     let (out_value, admin_fee_in_lp) = generic_swap(
-        i_value,
-        i_pool_value,
-        o_pool_value,
+        a_value,
+        a_pool_value,
+        b_pool_value,
         pool_lp_value,
         lp_fee_bps,
         admin_fee_pct,
@@ -668,7 +668,7 @@ fun generic_swap_spec(
     let new_B = old_B.sub(out_value.to_int());
     let new_L = old_L.add(admin_fee_in_lp.to_int());
 
-    ensures(out_value <= o_pool_value);
+    ensures(out_value <= b_pool_value);
     ensures(new_L.lte(u64::max_value!().to_int()));
 
     // L'^2 * A * B <= L^2 * A' * B'
@@ -679,7 +679,7 @@ fun generic_swap_spec(
     (out_value, admin_fee_in_lp)
 }
 
-#[spec(prove)]
+#[mode(spec), ext(spec(prove))]
 fun admin_set_fees_spec<A, B>(
     pool: &mut Pool<A, B>,
     cap: &AdminCap,
@@ -690,7 +690,7 @@ fun admin_set_fees_spec<A, B>(
     asserts(admin_fee_pct <= 100);
     admin_set_fees(pool, cap, lp_fee_bps, admin_fee_pct);
 }
-#[spec]
+#[mode(spec), ext(spec)]
 fun sqrt_spec(x: u128): u64 {
     let result = sqrt(x);
     ensures((result as u128) * (result as u128) <= x);
