@@ -3,9 +3,9 @@ module amm::simple_lp;
 use sui::balance::{Balance, Supply, zero};
 use sui::event;
 
-#[spec_only]
+#[mode(spec), ext(spec_only)]
 use prover::prover::{requires, ensures, clone};
-#[spec_only]
+#[mode(spec), ext(spec_only)]
 use prover::ghost::{declare_global, global};
 
 public struct LP<phantom T> has drop {}
@@ -48,7 +48,7 @@ public fun withdraw<T>(pool: &mut Pool<T>, shares_in: Balance<LP<T>>): Balance<T
 }
 
 // Verify that the price of the token is not decreased by withdrawing liquidity
-#[spec(prove)]
+#[mode(spec), ext(spec(prove))]
 fun withdraw_spec<T>(pool: &mut Pool<T>, shares_in: Balance<LP<T>>): Balance<T> {
     requires(shares_in.value() <= pool.shares.supply_value());
 
