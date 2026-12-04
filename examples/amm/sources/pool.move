@@ -629,21 +629,21 @@ fun swap_b_spec<A, B>(pool: &mut Pool<A, B>, input: Balance<B>): Balance<A> {
 
 #[mode(spec), ext(spec(prove, boogie_opt=b"vcsMaxKeepGoingSplits:2 vcsSplitOnEveryAssert vcsFinalAssertTimeout:600"))]
 fun generic_swap_spec(
-    i_value: u64,
-    i_pool_value: u64,
-    o_pool_value: u64,
+    a_value: u64,
+    a_pool_value: u64,
+    b_pool_value: u64,
     pool_lp_value: u64,
     lp_fee_bps: u64,
     admin_fee_pct: u64,
 ): (u64, u64) {
-    requires(0 < i_pool_value);
-    requires(0 < o_pool_value);
+    requires(0 < a_pool_value);
+    requires(0 < b_pool_value);
     requires(0 < pool_lp_value);
 
-    let old_A = i_pool_value.to_int();
-    let old_B = o_pool_value.to_int();
+    let old_A = a_pool_value.to_int();
+    let old_B = b_pool_value.to_int();
     let old_L = pool_lp_value.to_int();
-    let new_A = old_A.add(i_value.to_int());
+    let new_A = old_A.add(a_value.to_int());
 
     requires(new_A.lt(u64::max_value!().to_int()));
 
@@ -657,9 +657,9 @@ fun generic_swap_spec(
     // This is reflected in the spec by the fact that there are no asserts.
 
     let (out_value, admin_fee_in_lp) = generic_swap(
-        i_value,
-        i_pool_value,
-        o_pool_value,
+        a_value,
+        a_pool_value,
+        b_pool_value,
         pool_lp_value,
         lp_fee_bps,
         admin_fee_pct,
@@ -668,7 +668,7 @@ fun generic_swap_spec(
     let new_B = old_B.sub(out_value.to_int());
     let new_L = old_L.add(admin_fee_in_lp.to_int());
 
-    ensures(out_value <= o_pool_value);
+    ensures(out_value <= b_pool_value);
     ensures(new_L.lte(u64::max_value!().to_int()));
 
     // L'^2 * A * B <= L^2 * A' * B'
